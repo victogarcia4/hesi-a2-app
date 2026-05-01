@@ -2,33 +2,33 @@ import { useState, useEffect, useRef } from "react";
 
 // ─── COLOR TOKENS (light mode) ────────────────────────────────────────────────
 const C = {
-  bg:        "#f8fafc",
+  bg:        "#ffd500", // bold yellow
   surface:   "#ffffff",
-  surface2:  "#f1f5f9",
-  border:    "#e2e8f0",
-  borderMd:  "#cbd5e1",
-  text:      "#0f172a",
-  textMd:    "#334155",
-  textSm:    "#64748b",
-  textXs:    "#94a3b8",
-  blue:      "#1d4ed8",
-  blueLt:    "#dbeafe",
-  blueMd:    "#3b82f6",
-  cyan:      "#0369a1",
-  cyanLt:    "#e0f2fe",
-  green:     "#15803d",
-  greenLt:   "#dcfce7",
-  greenBd:   "#86efac",
-  red:       "#b91c1c",
-  redLt:     "#fee2e2",
-  redBd:     "#fca5a5",
-  amber:     "#b45309",
-  amberLt:   "#fef3c7",
-  purple:    "#6d28d9",
-  purpleLt:  "#ede9fe",
-  purpleBd:  "#c4b5fd",
-  teal:      "#0f766e",
-  tealLt:    "#ccfbf1",
+  surface2:  "#f4f4f0",
+  border:    "#000000",
+  borderMd:  "#000000",
+  text:      "#000000",
+  textMd:    "#000000",
+  textSm:    "#000000",
+  textXs:    "#000000",
+  blue:      "#0000ff", // electric blue
+  blueLt:    "#9999ff",
+  blueMd:    "#4d4dff",
+  cyan:      "#00ffff",
+  cyanLt:    "#ccffff",
+  green:     "#00ff00", // neon green
+  greenLt:   "#ccffcc",
+  greenBd:   "#000000",
+  red:       "#ff0000",
+  redLt:     "#ffcccc",
+  redBd:     "#000000",
+  amber:     "#ff9900",
+  amberLt:   "#ffdd99",
+  purple:    "#ff00ff",
+  purpleLt:  "#ffccff",
+  purpleBd:  "#000000",
+  teal:      "#00ffcc",
+  tealLt:    "#99ffee",
 };
 
 // ─── LONG EXCERPTS (350+ words each) ──────────────────────────────────────────
@@ -138,17 +138,17 @@ const MATH_QUESTIONS = [
 ];
 
 // ─── CONTROLLABLE TIMER BAR ───────────────────────────────────────────────────
-function TimerBar({ seconds, total, onExpire, timerKey }) {
+function TimerBar({ seconds, total, onExpire, timerKey, autoStart = false }) {
   const [rem, setRem]       = useState(seconds);
-  const [running, setRun]   = useState(false);
+  const [running, setRun]   = useState(autoStart);
   const tickRef             = useRef(null);
 
   // Reset when the key (question) changes
   useEffect(() => {
     clearInterval(tickRef.current);
     setRem(seconds);
-    setRun(false);
-  }, [timerKey, seconds]);
+    setRun(autoStart);
+  }, [timerKey, seconds, autoStart]);
 
   useEffect(() => {
     if (!running) { clearInterval(tickRef.current); return; }
@@ -167,7 +167,7 @@ function TimerBar({ seconds, total, onExpire, timerKey }) {
   const expired = rem === 0;
 
   return (
-    <div style={{ background: C.surface2, border:`1px solid ${C.border}`, borderRadius:10, padding:"10px 14px", marginBottom:14 }}>
+    <div style={{ background: C.surface2, border:`3px solid #000`, padding:"10px 14px", marginBottom:14, boxShadow: "4px 4px 0px #000", transform: "rotate(-1deg)" }}>
       {/* Controls row */}
       <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:8 }}>
         {!expired && !running && (
@@ -179,12 +179,12 @@ function TimerBar({ seconds, total, onExpire, timerKey }) {
         {(running || (!running && rem < total && rem > 0)) && (
           <button onClick={stop} style={timerBtn("#b91c1c","#fee2e2","#fca5a5")}>⏹ Reset</button>
         )}
-        <span style={{ marginLeft:"auto", fontSize:13, fontWeight:700, color: expired?"#b91c1c": pct<=20?"#b45309":"#334155" }}>
+        <span style={{ marginLeft:"auto", fontSize:16, fontWeight:700, color: expired?"#b91c1c": pct<=20?"#b45309":"#334155" }}>
           {expired ? "⏰ TIME'S UP" : `${Math.floor(rem/60)}:${String(rem%60).padStart(2,"0")}`}
         </span>
       </div>
       {/* Bar */}
-      <div style={{ background:"#e2e8f0", borderRadius:4, height:6, overflow:"hidden" }}>
+      <div style={{ background:"#fff", border:"3px solid #000", height:20, overflow:"hidden", boxShadow:"4px 4px 0px #000" }}>
         <div style={{ width:`${pct}%`, height:"100%", background: barClr, transition:"width 1s linear" }} />
       </div>
     </div>
@@ -192,28 +192,28 @@ function TimerBar({ seconds, total, onExpire, timerKey }) {
 }
 
 const timerBtn = (bg, lt, bd) => ({
-  background: lt, border:`1px solid ${bd}`, color: bg,
-  borderRadius:6, padding:"4px 12px", fontSize:11, fontWeight:700,
-  cursor:"pointer", fontFamily:"inherit"
+  background: lt, border:`3px solid #000`, color: "#000",
+  padding:"4px 12px", fontSize:18, fontWeight:900,
+  cursor:"pointer", fontFamily:"inherit", textTransform:"uppercase"
 });
 
 // ─── CHOICE BUTTON ────────────────────────────────────────────────────────────
 function ChoiceBtn({ label, idx, status, onClick }) {
   const cfg = {
-    default:   { bg:C.surface,  bd:C.borderMd, tx:C.textMd,  ic:"○" },
-    selected:  { bg:C.cyanLt,   bd:C.cyan,      tx:C.cyan,    ic:"◉" },
-    correct:   { bg:C.greenLt,  bd:C.green,     tx:C.green,   ic:"✓" },
-    incorrect: { bg:C.redLt,    bd:C.red,        tx:C.red,    ic:"✗" },
-    disabled:  { bg:C.surface2, bd:C.border,    tx:C.textXs,  ic:"○" },
-  }[status] || { bg:C.surface, bd:C.borderMd, tx:C.textMd, ic:"○" };
+    default:   { bg:C.surface,  bd:"#000", tx:"#000",  ic:"○" },
+    selected:  { bg:C.cyanLt,   bd:"#000", tx:"#000",  ic:"◉" },
+    correct:   { bg:C.greenLt,  bd:"#000", tx:"#000",  ic:"✓" },
+    incorrect: { bg:C.redLt,    bd:"#000", tx:"#000",  ic:"✗" },
+    disabled:  { bg:C.surface2, bd:"#000", tx:"#000",  ic:"○" },
+  }[status] || { bg:C.surface, bd:"#000", tx:"#000", ic:"○" };
   const locked = ["correct","incorrect","disabled"].includes(status);
   return (
     <button onClick={locked ? undefined : onClick} style={{
       display:"flex", alignItems:"flex-start", gap:10, width:"100%",
-      background:cfg.bg, border:`1.5px solid ${cfg.bd}`, color:cfg.tx,
-      borderRadius:9, padding:"11px 14px", marginBottom:8, textAlign:"left",
-      cursor:locked?"default":"pointer", fontSize:14, fontFamily:"inherit",
-      transition:"all 0.15s", lineHeight:1.45,
+      background:cfg.bg, border:`3px solid #000`, color:cfg.tx,
+      padding:"11px 14px", marginBottom:12, textAlign:"left",
+      cursor:locked?"default":"pointer", fontSize:18, fontFamily:"inherit",
+      lineHeight:1.45, transform: "rotate(0.5deg)"
     }}>
       <span style={{ minWidth:16, fontWeight:700, marginTop:1 }}>{cfg.ic}</span>
       <span><strong style={{ marginRight:6 }}>{String.fromCharCode(65+idx)}.</strong>{label}</span>
@@ -229,7 +229,7 @@ function Calculator({ onClose }) {
     if (v==="⌫") { setExpr(e => e.slice(0,-1)); return; }
     if (v==="=")  {
       try {
-        const r = Function("return " + expr.replace(/×/g,"*").replace(/÷/g,"/").replace(/%/g,"/100"))();
+        const r = Function("return " + expr.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/%/g,"/100"))();
         setExpr(parseFloat(r.toFixed(6)).toString());
       } catch { setExpr("ERR"); }
       return;
@@ -239,12 +239,12 @@ function Calculator({ onClose }) {
   const rows=[["7","8","9","÷"],["4","5","6","×"],["1","2","3","−"],["0",".","=","+"],["%","C","⌫",""]];
   const ops=["÷","×","−","=","+","%"];
   return (
-    <div style={{ position:"fixed",bottom:82,right:20,width:216,zIndex:100,background:C.surface,border:`1.5px solid ${C.blue}`,borderRadius:14,padding:14,boxShadow:"0 8px 32px rgba(29,78,216,0.18)" }}>
+    <div style={{ position:"fixed",bottom:82,right:20,width:216,zIndex:100,background:C.surface,border:`3px solid #000`,borderRadius:0,padding:14,boxShadow:"8px 8px 0px #000" }}>
       <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10 }}>
-        <span style={{ color:C.blue,fontSize:12,fontWeight:700 }}>🔢 CALCULATOR</span>
+        <span style={{ color:C.blue,fontSize:16,fontWeight:700 }}>🔢 CALCULATOR</span>
         <button onClick={onClose} style={{ background:"none",border:"none",color:C.textSm,cursor:"pointer",fontSize:16 }}>✕</button>
       </div>
-      <div style={{ background:C.surface2,border:`1px solid ${C.border}`,borderRadius:8,padding:"8px 12px",textAlign:"right",fontSize:18,fontWeight:700,color:C.blue,minHeight:36,wordBreak:"break-all",marginBottom:10 }}>
+      <div style={{ background:C.surface2,border:`3px solid #000`,borderRadius:0,padding:"8px 12px",textAlign:"right",fontSize:18,fontWeight:900,color:"#000",minHeight:36,wordBreak:"break-all",marginBottom:10 }}>
         {expr||"0"}
       </div>
       {rows.map((row,ri)=>(
@@ -253,9 +253,7 @@ function Calculator({ onClose }) {
             <button key={bi} onClick={()=>press(b)} style={{
               background:ops.includes(b)?C.blueLt:b==="C"?C.redLt:C.surface2,
               color:ops.includes(b)?C.blue:b==="C"?C.red:C.text,
-              border:`1px solid ${ops.includes(b)?C.blueMd:b==="C"?C.red:C.borderMd}`,
-              borderRadius:7,padding:"9px 4px",cursor:"pointer",fontSize:13,fontWeight:600,fontFamily:"inherit"
-            }}>{b}</button>
+              border:`3px solid #000`,borderRadius:0,padding:"9px 4px",cursor:"pointer",fontSize:18,fontWeight:900,fontFamily:"inherit"}}>{b}</button>
           ):<div key={bi}/>)}
         </div>
       ))}
@@ -269,29 +267,29 @@ function ScoreSummary({ questions, answers, onRetry, label }) {
   const pct   = Math.round((score/questions.length)*100);
   const [icon,grade,bdr,blt] = pct>=90 ? ["🏆","Excellent",C.green,C.greenLt] : pct>=75 ? ["✅","Passing",C.cyan,C.cyanLt] : pct>=60 ? ["⚠️","Borderline",C.amber,C.amberLt] : ["❌","Needs Work",C.red,C.redLt];
   return (
-    <div style={{ maxWidth:580,margin:"0 auto" }}>
-      <div style={{ background:blt,border:`2px solid ${bdr}`,borderRadius:14,padding:28,textAlign:"center",marginBottom:20 }}>
-        <div style={{ fontSize:44,marginBottom:8 }}>{icon}</div>
-        <div style={{ color:bdr,fontSize:30,fontWeight:700 }}>{score}/{questions.length}</div>
-        <div style={{ color:C.textMd,fontSize:14 }}>{pct}% — {grade}</div>
-        <div style={{ color:C.textSm,fontSize:12,marginTop:4 }}>{label}</div>
+    <div style={{ width:'100%',margin:"0 auto" }}>
+      <div style={{ background:blt,border:`4px solid #000`,padding:28,textAlign:"center",marginBottom:20,boxShadow:"6px 6px 0px #000",transform:"rotate(1.5deg)" }}>
+        <div style={{ fontSize:60,marginBottom:8 }}>{icon}</div>
+        <div style={{ color:bdr,fontSize:40,fontWeight:700 }}>{score}/{questions.length}</div>
+        <div style={{ color:C.textMd,fontSize:18 }}>{pct}% — {grade}</div>
+        <div style={{ color:C.textSm,fontSize:16,marginTop:4 }}>{label}</div>
       </div>
       <div style={{ display:"flex",flexDirection:"column",gap:8,marginBottom:20 }}>
         {questions.map((q,i)=>{
           const ok=answers[i]===q.answer;
           return (
-            <div key={q.id} style={{ background:ok?C.greenLt:C.redLt,border:`1.5px solid ${ok?C.green:C.red}`,borderRadius:10,padding:14 }}>
-              <div style={{ color:C.text,fontSize:13,fontWeight:600,marginBottom:4 }}>{ok?"✓":"✗"} Q{i+1}: {q.stem}</div>
-              {q.formula&&<div style={{ color:C.blue,fontSize:11,marginBottom:4 }}>📐 {q.formula}</div>}
-              <div style={{ color:ok?C.green:C.red,fontSize:12 }}>
+            <div key={q.id} style={{ background:ok?C.greenLt:C.redLt,border:`3px solid #000`,padding:14,boxShadow:"4px 4px 0px #000",marginBottom:10 }}>
+              <div style={{ color:C.text,fontSize:16,fontWeight:600,marginBottom:4 }}>{ok?"✓":"✗"} Q{i+1}: {q.stem}</div>
+              {q.formula&&<div style={{ color:C.blue,fontSize:18,marginBottom:4 }}>📐 {q.formula}</div>}
+              <div style={{ color:ok?C.green:C.red,fontSize:16 }}>
                 {ok?`✓ ${q.choices[q.answer]}`:`✗ You: ${answers[i]>=0?q.choices[answers[i]]:"No answer"} | Correct: ${q.choices[q.answer]}`}
               </div>
-              <div style={{ color:C.textSm,fontSize:12,marginTop:5,borderTop:`1px solid ${ok?C.greenBd:C.redBd}`,paddingTop:5 }}>💡 {q.rationale}</div>
+              <div style={{ color:C.textSm,fontSize:16,marginTop:5,borderTop:`3px solid #000`,paddingTop:5 }}>💡 {q.rationale}</div>
             </div>
           );
         })}
       </div>
-      <button onClick={onRetry} style={{ width:"100%",padding:13,background:C.blue,color:"#fff",border:"none",borderRadius:10,cursor:"pointer",fontSize:14,fontWeight:700,fontFamily:"inherit" }}>↺ Retry Section</button>
+      <button onClick={onRetry} style={{ width:"100%",padding:13,background:C.blue,color:"#000",border:"3px solid #000",boxShadow:"4px 4px 0px #000",cursor:"pointer",fontSize:18,fontWeight:900,fontFamily:"inherit",textTransform:"uppercase" }}>↺ Retry Section</button>
     </div>
   );
 }
@@ -319,20 +317,19 @@ function QuizEngine({ questions, mode, tkKey }) {
   const canNext=isStudy?rev:(sel!==null);
 
   return (
-    <div style={{ maxWidth:580,margin:"0 auto" }}>
+    <div style={{ width:'100%',margin:"0 auto" }}>
       <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10 }}>
-        <span style={{ color:C.textSm,fontSize:12 }}>Question {idx+1} / {questions.length}</span>
-        {q.cat&&<span style={{ background:C.cyanLt,color:C.cyan,padding:"2px 11px",borderRadius:20,fontSize:11,fontWeight:700,border:`1px solid ${C.cyan}` }}>{q.cat}</span>}
-      </div>
-      <TimerBar timerKey={`${tkKey}-${idx}`} seconds={q.timer} total={q.timer} onExpire={isStudy?()=>{setRev(true);if(sel===null)setSel(-1);}:undefined}/>
-      <div style={{ background:C.surface,border:`1.5px solid ${C.border}`,borderRadius:12,padding:18,marginBottom:14,boxShadow:"0 1px 4px rgba(0,0,0,0.06)" }}>
-        {q.formula&&<div style={{ background:C.blueLt,border:`1px solid ${C.blueMd}`,borderRadius:8,padding:"8px 12px",marginBottom:12,color:C.blue,fontSize:12 }}>📐 <strong>Formula:</strong> {q.formula}</div>}
-        <p style={{ color:C.text,fontSize:15,margin:0,lineHeight:1.55 }}>{q.stem}</p>
+        <span style={{ color:C.textSm,fontSize:16 }}>Question {idx+1} / {questions.length}</span>
+        {q.cat&&<span style={{ background:C.cyanLt,padding:"2px 11px",borderRadius:0,fontSize:18,fontWeight:700,border:`3px solid #000`,boxShadow:"2px 2px 0px #000",color:"#000" }}>{q.cat}</span>}      </div>
+      <TimerBar timerKey={`${tkKey}-${idx}`} seconds={q.timer} total={q.timer} onExpire={isStudy?()=>{setRev(true);if(sel===null)setSel(-1);}:undefined} autoStart={!isStudy}/>
+      <div style={{ background:C.surface,border:`3px solid #000`,padding:18,marginBottom:14,boxShadow:"6px 6px 0px #000",transform:"rotate(-0.5deg)" }}>
+        {q.formula&&<div style={{ background:C.blueLt,border:`3px solid #000`,borderRadius:0,boxShadow:"4px 4px 0px #000",padding:"8px 12px",marginBottom:12,color:C.blue,fontSize:16 }}>📐 <strong>Formula:</strong> {q.formula}</div>}
+        <p style={{ color:C.text,fontSize:20,margin:0,lineHeight:1.55 }}>{q.stem}</p>
       </div>
       {q.choices.map((c,ci)=><ChoiceBtn key={ci} label={c} idx={ci} status={status(ci)} onClick={()=>select(ci)}/>)}
-      {isStudy&&rev&&<div style={{ background:C.greenLt,border:`1px solid ${C.green}`,borderRadius:10,padding:12,marginTop:6,marginBottom:12,color:C.green,fontSize:13 }}>💡 {q.rationale}</div>}
+      {isStudy&&rev&&<div style={{ background:C.greenLt,border:`3px solid #000`,padding:12,marginTop:6,marginBottom:12,color:"#000",fontSize:16,boxShadow:"4px 4px 0px #000",fontWeight:900 }}>💡 {q.rationale}</div>}
       {canNext&&(
-        <button onClick={advance} style={{ width:"100%",padding:13,marginTop:8,background:C.blue,color:"#fff",border:"none",borderRadius:10,cursor:"pointer",fontSize:14,fontWeight:700,fontFamily:"inherit" }}>
+        <button onClick={advance} style={{ width:"100%",padding:13,marginTop:8,background:C.blue,color:"#000",border:"3px solid #000",boxShadow:"4px 4px 0px #000",cursor:"pointer",fontSize:18,fontWeight:900,fontFamily:"inherit",textTransform:"uppercase" }}>
           {idx===questions.length-1?"📊 See Results":"Next →"}
         </button>
       )}
@@ -369,25 +366,25 @@ function RCSection({ mode }) {
   if(done) return <ScoreSummary questions={RC_EXCERPTS.flatMap(e=>e.questions)} answers={allAns} onRetry={retry} label="Reading Comprehension"/>;
 
   if(phase==="reading") return (
-    <div style={{ maxWidth:640,margin:"0 auto" }}>
+    <div style={{ width:'100%',margin:"0 auto" }}>
       <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10 }}>
-        <span style={{ color:C.purple,fontSize:13,fontWeight:700 }}>📖 Excerpt {eIdx+1} of {RC_EXCERPTS.length}</span>
-        <span style={{ color:C.textSm,fontSize:11 }}>120-second read timer</span>
+        <span style={{ color:C.purple,fontSize:16,fontWeight:700 }}>📖 Excerpt {eIdx+1} of {RC_EXCERPTS.length}</span>
+        <span style={{ color:C.textSm,fontSize:18 }}>120-second read timer</span>
       </div>
-      <TimerBar timerKey={`read-${eIdx}`} seconds={180} total={180} onExpire={()=>setPhase("quiz")}/>
-      <div style={{ background:C.surface,border:`1.5px solid ${C.purpleBd}`,borderRadius:14,padding:22,marginBottom:16,boxShadow:"0 2px 8px rgba(109,40,217,0.08)" }}>
+      <TimerBar timerKey={`read-${eIdx}`} seconds={180} total={180} onExpire={()=>setPhase("quiz")} autoStart={!isStudy}/>
+      <div style={{ background:C.surface,border:`4px solid #000`,padding:22,marginBottom:16,boxShadow:"8px 8px 0px #000" }}>
         <h3 style={{ color:C.purple,fontSize:16,fontWeight:700,marginBottom:14 }}>{ex.title}</h3>
         <div style={{ position:"relative" }}>
-          <p style={{ color:C.textMd,fontSize:14,lineHeight:1.8,margin:0,maxHeight:showAll?"none":160,overflow:"hidden",transition:"max-height 0.3s" }}>
+          <p style={{ color:C.textMd,fontSize:18,lineHeight:1.8,margin:0,maxHeight:showAll?"none":160,overflow:"hidden",transition:"max-height 0.3s" }}>
             {ex.text.split("\n\n").map((para,pi)=><span key={pi}>{para}{pi<ex.text.split("\n\n").length-1&&<><br/><br/></>}</span>)}
           </p>
           {!showAll&&<div style={{ position:"absolute",bottom:0,left:0,right:0,height:50,background:"linear-gradient(transparent,white)" }}/>}
         </div>
-        <button onClick={()=>setShowAll(f=>!f)} style={{ marginTop:10,background:"none",border:`1px solid ${C.purpleBd}`,color:C.purple,cursor:"pointer",fontSize:12,fontFamily:"inherit",borderRadius:6,padding:"4px 12px" }}>
+        <button onClick={()=>setShowAll(f=>!f)} style={{ marginTop:10,background:"none",border:`3px solid #000`,boxShadow:"2px 2px 0px #000",color:"#000",cursor:"pointer",fontSize:16,fontFamily:"inherit",borderRadius:0,padding:"4px 12px" }}>
           {showAll?"▲ Collapse passage":"▼ Read full passage"}
         </button>
       </div>
-      <button onClick={()=>setPhase("quiz")} style={{ width:"100%",padding:13,background:C.purple,color:"#fff",border:"none",borderRadius:10,cursor:"pointer",fontSize:14,fontWeight:700,fontFamily:"inherit" }}>
+      <button onClick={()=>setPhase("quiz")} style={{ width:"100%",padding:13,background:C.purple,color:"#000",border:"3px solid #000",boxShadow:"4px 4px 0px #000",cursor:"pointer",fontSize:18,fontWeight:900,fontFamily:"inherit",textTransform:"uppercase" }}>
         Begin Questions →
       </button>
     </div>
@@ -399,19 +396,19 @@ function RCSection({ mode }) {
   const isExLast=qIdx===ex.questions.length-1;
 
   return (
-    <div style={{ maxWidth:580,margin:"0 auto" }}>
+    <div style={{ width:'100%',margin:"0 auto" }}>
       <div style={{ display:"flex",justifyContent:"space-between",marginBottom:10 }}>
-        <span style={{ color:C.purple,fontSize:12,fontWeight:600 }}>Excerpt {eIdx+1}: <em>{ex.title.slice(0,30)}…</em></span>
-        <span style={{ color:C.textSm,fontSize:12 }}>Q {qIdx+1}/{ex.questions.length}</span>
+        <span style={{ color:C.purple,fontSize:16,fontWeight:600 }}>Excerpt {eIdx+1}: <em>{ex.title.slice(0,30)}…</em></span>
+        <span style={{ color:C.textSm,fontSize:16 }}>Q {qIdx+1}/{ex.questions.length}</span>
       </div>
-      <TimerBar timerKey={`rcq-${eIdx}-${qIdx}`} seconds={q.timer} total={q.timer} onExpire={isStudy?()=>{setRev(true);if(sel===null)setSel(-1);}:undefined}/>
-      <div style={{ background:C.surface,border:`1.5px solid ${C.border}`,borderRadius:12,padding:18,marginBottom:14,boxShadow:"0 1px 4px rgba(0,0,0,0.06)" }}>
-        <p style={{ color:C.text,fontSize:15,margin:0,lineHeight:1.55 }}>{q.stem}</p>
+      <TimerBar timerKey={`rcq-${eIdx}-${qIdx}`} seconds={q.timer} total={q.timer} onExpire={isStudy?()=>{setRev(true);if(sel===null)setSel(-1);}:undefined} autoStart={!isStudy}/>
+      <div style={{ background:C.surface,border:`3px solid #000`,padding:18,marginBottom:14,boxShadow:"6px 6px 0px #000",transform:"rotate(-0.5deg)" }}>
+        <p style={{ color:C.text,fontSize:20,margin:0,lineHeight:1.55 }}>{q.stem}</p>
       </div>
       {q.choices.map((c,ci)=><ChoiceBtn key={ci} label={c} idx={ci} status={status(ci)} onClick={()=>select(ci)}/>)}
-      {isStudy&&rev&&<div style={{ background:C.greenLt,border:`1px solid ${C.green}`,borderRadius:10,padding:12,marginTop:6,marginBottom:12,color:C.green,fontSize:13 }}>💡 {q.rationale}</div>}
+      {isStudy&&rev&&<div style={{ background:C.greenLt,border:`3px solid #000`,padding:12,marginTop:6,marginBottom:12,color:"#000",fontSize:16,boxShadow:"4px 4px 0px #000",fontWeight:900 }}>💡 {q.rationale}</div>}
       {canNext&&(
-        <button onClick={next} style={{ width:"100%",padding:13,marginTop:8,background:C.purple,color:"#fff",border:"none",borderRadius:10,cursor:"pointer",fontSize:14,fontWeight:700,fontFamily:"inherit" }}>
+        <button onClick={next} style={{ width:"100%",padding:13,marginTop:8,background:C.purple,color:"#000",border:"3px solid #000",boxShadow:"4px 4px 0px #000",cursor:"pointer",fontSize:18,fontWeight:900,fontFamily:"inherit",textTransform:"uppercase" }}>
           {isLast?"📊 See Results":isExLast?"Next Excerpt →":"Next →"}
         </button>
       )}
@@ -420,9 +417,7 @@ function RCSection({ mode }) {
 }
 
 // ─── BADGE ────────────────────────────────────────────────────────────────────
-function Badge({ bg, tx, label }) {
-  return <span style={{ background:bg,color:tx,padding:"3px 11px",borderRadius:20,fontSize:11,fontWeight:700,border:`1px solid ${tx}` }}>{label}</span>;
-}
+function Badge({ bg, tx, label }) { return <span style={{ background:bg,color:"#000",padding:"4px 12px",border:`3px solid #000`,fontWeight:900,fontSize:14,boxShadow:"2px 2px 0px #000" }}>{label}</span>; }
 
 // ─── APP ──────────────────────────────────────────────────────────────────────
 const TABS = [
@@ -437,31 +432,41 @@ export default function App() {
   const [calc,setCalc] = useState(false);
 
   return (
-    <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"Georgia, 'Times New Roman', serif", color:C.text }}>
+    <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"'Lexend Mega', sans-serif", color:C.text }}>
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Lexend+Mega:wght@400;700;900&display=swap');
         * { box-sizing:border-box; margin:0; padding:0; }
-        ::-webkit-scrollbar { width:6px }
-        ::-webkit-scrollbar-track { background:#f1f5f9 }
-        ::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:3px }
-        button:hover { filter: brightness(0.96); }
+        body { font-family: 'Lexend Mega', sans-serif; background: ${C.bg}; color: ${C.text}; }
+        ::-webkit-scrollbar { width: 12px; border-left: 3px solid #000; }
+        ::-webkit-scrollbar-track { background: #fff; }
+        ::-webkit-scrollbar-thumb { background: #000; border: 2px solid #fff; }
+        button {
+          font-family: 'Lexend Mega', sans-serif !important;
+          transition: transform 0.1s ease, box-shadow 0.1s ease !important;
+          box-shadow: 4px 4px 0px #000;
+        }
+        button:active {
+          transform: translate(4px, 4px) !important;
+          box-shadow: 0px 0px 0px #000 !important;
+        }
       `}</style>
 
       {/* ── Sticky Header ─────────────────────────────────────────────────── */}
-      <div style={{ position:"sticky",top:0,zIndex:50,background:"rgba(248,250,252,0.95)",backdropFilter:"blur(8px)",borderBottom:`1px solid ${C.border}`,boxShadow:"0 1px 8px rgba(0,0,0,0.06)" }}>
-        <div style={{ maxWidth:720,margin:"0 auto",padding:"0 16px" }}>
+      <div style={{ position:"sticky",top:0,zIndex:50,background:C.purpleLt,borderBottom:`4px solid #000`,boxShadow:"0 4px 0px #000",transform:"rotate(0deg)" }}>
+        <div style={{ width:'60%',margin:"0 auto",padding:"0 16px" }}>
           {/* Title + Mode */}
           <div style={{ display:"flex",alignItems:"center",justifyContent:"space-between",padding:"10px 0 8px" }}>
             <div>
-              <div style={{ color:C.blue,fontSize:17,fontWeight:700,letterSpacing:3 }}>HESI A2</div>
-              <div style={{ color:C.textXs,fontSize:10,letterSpacing:1 }}>INTERACTIVE PRACTICE · 60 QUESTIONS</div>
+              <div style={{ color:C.blue,fontSize:24,fontWeight:700,letterSpacing:3 }}>HESI A2</div>
+              <div style={{ color:C.textXs,fontSize:14,letterSpacing:1 }}>INTERACTIVE PRACTICE · 60 QUESTIONS</div>
             </div>
             {/* Mode Toggle */}
-            <div style={{ display:"flex",background:C.surface2,border:`1px solid ${C.border}`,borderRadius:8,overflow:"hidden" }}>
+            <div style={{ display:"flex",background:C.surface2,border:`3px solid #000`,boxShadow:"4px 4px 0px #000" }}>
               {[{k:"study",lbl:"📖 Study"},{k:"test",lbl:"📝 Test"}].map(m=>(
                 <button key={m.k} onClick={()=>setMode(m.k)} style={{
-                  padding:"5px 16px",fontSize:11,fontWeight:700,border:"none",cursor:"pointer",fontFamily:"inherit",
-                  background:mode===m.k?(m.k==="study"?C.blue:"#92400e"):"transparent",
-                  color:mode===m.k?"#fff":(m.k===mode?"#fff":C.textSm),
+                  padding:"5px 16px",fontSize:18,fontWeight:700,border:"none",cursor:"pointer",fontFamily:"inherit",
+                  background:mode===m.k?(m.k==="study"?C.blue:C.red):"transparent",
+                  color:"#000",
                   letterSpacing:1
                 }}>{m.lbl}</button>
               ))}
@@ -471,10 +476,10 @@ export default function App() {
           <div style={{ display:"flex",overflowX:"auto" }}>
             {TABS.map(t=>(
               <button key={t.id} onClick={()=>setTab(t.id)} style={{
-                padding:"8px 16px",fontSize:12,fontWeight:600,border:"none",background:"transparent",
+                padding:"8px 16px",fontSize:16,fontWeight:600,
                 cursor:"pointer",whiteSpace:"nowrap",fontFamily:"inherit",
-                color:tab===t.id?C.blue:C.textSm,
-                borderBottom:tab===t.id?`2.5px solid ${C.blue}`:`2.5px solid transparent`,
+                color:tab===t.id?"#000":"#000",
+                border:`3px solid #000`,boxShadow:tab===t.id?"inset 4px 4px 0px #000":"4px 4px 0px #000",marginRight:8,background:tab===t.id?C.amberLt:C.surface,
                 transition:"all 0.2s"
               }}>{t.label}</button>
             ))}
@@ -483,7 +488,7 @@ export default function App() {
       </div>
 
       {/* ── Content ───────────────────────────────────────────────────────── */}
-      <div style={{ maxWidth:720,margin:"0 auto",padding:"22px 16px 100px" }}>
+      <div style={{ width:'60%',margin:"0 auto",padding:"22px 16px 100px" }}>
         {/* Section Badges */}
         <div style={{ display:"flex",gap:6,flexWrap:"wrap",marginBottom:20 }}>
           {tab==="rc"   && <><Badge bg={C.purpleLt} tx={C.purple} label="2 Excerpts · 350+ words"/><Badge bg={C.purpleLt} tx={C.purple} label="8 Questions"/><Badge bg={C.purpleLt} tx={C.purple} label="3 min read · 60s/Q"/></>}
@@ -493,8 +498,8 @@ export default function App() {
         </div>
 
         {/* Timer Info Banner */}
-        <div style={{ background:C.blueLt,border:`1px solid ${C.blueMd}`,borderRadius:10,padding:"9px 14px",marginBottom:20,color:C.blue,fontSize:12,display:"flex",alignItems:"center",gap:8 }}>
-          ⏱ <strong>Timers are manual.</strong> Press <strong>▶ Start Timer</strong> when ready. You can pause or reset at any time.
+        <div style={{ background:C.blueLt,border:`3px solid #000`,boxShadow:"4px 4px 0px #000",borderRadius:0,padding:"9px 14px",marginBottom:20,color:C.blue,fontSize:16,display:"flex",alignItems:"center",gap:8 }}>
+          ⏱ <strong>Timers are {mode === "study" ? "manual" : "automatic"}.</strong> {mode === "study" ? "Press <strong>▶ Start Timer</strong> when ready. You can pause or reset at any time." : "The timer starts automatically for each question."}
         </div>
 
         <div key={`${tab}-${mode}`}>
@@ -507,9 +512,7 @@ export default function App() {
       {/* ── Floating Calculator ───────────────────────────────────────────── */}
       <button onClick={()=>setCalc(c=>!c)} style={{
         position:"fixed",bottom:22,right:22,width:52,height:52,
-        background:calc?C.blue:C.surface,border:`1.5px solid ${C.blue}`,
-        borderRadius:"50%",color:calc?"#fff":C.blue,fontSize:20,
-        cursor:"pointer",zIndex:99,boxShadow:"0 4px 16px rgba(29,78,216,0.2)",fontFamily:"inherit"
+        background:calc?C.blue:C.surface,border:`3px solid #000`,borderRadius:0,boxShadow:"4px 4px 0px #000",fontFamily:"inherit"
       }}>🔢</button>
       {calc && <Calculator onClose={()=>setCalc(false)}/>}
     </div>
